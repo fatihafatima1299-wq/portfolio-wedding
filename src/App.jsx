@@ -1,19 +1,42 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import Lenis from 'lenis';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import imagesConfig from './images.config';
+import { getDefaultSiteContent, loadSiteContent } from './utils/siteContentStore';
 import CinematicLighting from './components/CinematicLighting';
 import Hero from './components/Hero';
 import Maktoob from './components/Maktoob';
 import Celebrations from './components/Celebrations';
 import CandidMoments from './components/CandidMoments';
 import FinalNote from './components/FinalNote';
+import TenthouseAdmin from './components/TenthouseAdmin';
 
 gsap.registerPlugin(ScrollTrigger);
 
 export function App() {
+  const isTenthouseRoute =
+    typeof window !== 'undefined' &&
+    window.location.pathname.replace(/\/+$/, '') === '/tenthouse';
+
+  const [siteContent, setSiteContent] = useState(() => getDefaultSiteContent());
+
   useEffect(() => {
+    if (isTenthouseRoute) return;
+
+    let active = true;
+    loadSiteContent().then((loaded) => {
+      if (active && loaded) {
+        setSiteContent(loaded);
+      }
+    });
+
+    const handleUpdate = (e) => {
+      if (e.detail) {
+        setSiteContent(e.detail);
+      }
+    };
+    window.addEventListener('site-content-updated', handleUpdate);
+
     // Initialize Lenis smooth scroll
     const lenis = new Lenis({
       duration: 1.4,
@@ -44,13 +67,21 @@ export function App() {
     window.addEventListener('resize', handleResize);
 
     return () => {
+      active = false;
+      window.removeEventListener('site-content-updated', handleUpdate);
       clearTimeout(timer);
       window.removeEventListener('resize', handleResize);
       gsap.ticker.remove(updateTicker);
       lenis.destroy();
       ScrollTrigger.getAll().forEach((st) => st.kill());
     };
-  }, []);
+  }, [isTenthouseRoute]);
+
+  if (isTenthouseRoute) {
+    return <TenthouseAdmin />;
+  }
+
+  const { text, images } = siteContent;
 
   return (
     <main
@@ -67,21 +98,22 @@ export function App() {
       <CinematicLighting />
 
       {/* 1) HERO: "Written long before we knew.", "Amayra & Zaviyar", "1 December 2026" */}
-      <Hero heroImage={imagesConfig.hero} />
+      <Hero heroImage={images.hero} text={text?.hero} />
 
       {/* 2) MAKTOOB: "Maktoob. It was written.", Gold Drop Cap, New intimate frames drifting */}
-      <Maktoob images={imagesConfig.maktoob} />
+      <Maktoob images={images.maktoob} text={text?.maktoob} />
 
       {/* 3) THE CELEBRATIONS: 5 Pinned chapters with ghosted backdrops, hero-scale mix, and Nikkah Dark Chamber */}
-      <Celebrations celebrationsData={imagesConfig.celebrations} />
+      <Celebrations celebrationsData={images.celebrations} text={text?.celebrations} />
 
       {/* 4) OUR CANDID MOMENTS: Balanced 12-column grid, standalone frames, small tucked buffet photo */}
-      <CandidMoments data={imagesConfig.candidMoments} />
+      <CandidMoments data={images.candidMoments} text={text?.candidMoments} />
 
       {/* 5) FINAL NOTE: "Before the beginning", deep burgundy fade, "Allah created everything in pairs.", AZ Monogram */}
       <FinalNote
-        backdropImage={imagesConfig.finalNote?.backdrop}
-        monogramSrc={imagesConfig.monogram}
+        backdropImage={images.finalNote?.backdrop}
+        monogramSrc={images.monogram}
+        text={text?.finalNote}
       />
     </main>
   );

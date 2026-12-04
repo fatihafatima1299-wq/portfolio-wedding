@@ -3,6 +3,7 @@ dist/
 dist-ssr/
 *.local
 .vscode/
-.idea/
+.idea/o
+
 .DS_Store
 Thumbs.db

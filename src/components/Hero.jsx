@@ -4,7 +4,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
 gsap.registerPlugin(ScrollTrigger);
 
-export function Hero({ heroImage }) {
+export function Hero({ heroImage, text }) {
   const containerRef = useRef(null);
   const imgRef = useRef(null);
   const textRef = useRef(null);
@@ -194,10 +194,10 @@ export function Hero({ heroImage }) {
           }}
         >
           <span style={{ fontStyle: 'normal', fontWeight: 500, color: '#F7F1E8' }}>
-            Written{' '}
+            {text?.titleLine1 || 'Written'}{' '}
           </span>
           <span style={{ fontStyle: 'italic', fontWeight: 400, color: '#F7F1E8' }}>
-            long before we knew.
+            {text?.titleLine2 || 'long before we knew.'}
           </span>
         </h1>
 
@@ -212,7 +212,7 @@ export function Hero({ heroImage }) {
             lineHeight: 1.15
           }}
         >
-          Amayra &amp; Zaviyar
+          {text?.names || 'Amayra & Zaviyar'}
         </div>
 
         {/* 3. Date: "1 December 2026" in lightened antique gold (#C9A46A) with soft dark shadow */}
@@ -228,7 +228,7 @@ export function Hero({ heroImage }) {
             textShadow: '0 2px 24px rgba(40, 8, 16, 0.7), 0 0 4px rgba(40, 8, 16, 0.5)'
           }}
         >
-          1 December 2026
+          {text?.date || '1 December 2026'}
         </div>
       </div>
 
