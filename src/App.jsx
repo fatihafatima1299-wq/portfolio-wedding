@@ -14,14 +14,14 @@ import TenthouseAdmin from './components/TenthouseAdmin';
 gsap.registerPlugin(ScrollTrigger);
 
 export function App() {
-  const isTenthouseRoute =
+  const isBackofficeRoute =
     typeof window !== 'undefined' &&
-    window.location.pathname.replace(/\/+$/, '') === '/tenthouse';
+    window.location.pathname.replace(/\/+$/, '') === '/backoffice';
 
   const [siteContent, setSiteContent] = useState(() => getDefaultSiteContent());
 
   useEffect(() => {
-    if (isTenthouseRoute) return;
+    if (isBackofficeRoute) return;
 
     let active = true;
     loadSiteContent().then((loaded) => {
@@ -75,9 +75,9 @@ export function App() {
       lenis.destroy();
       ScrollTrigger.getAll().forEach((st) => st.kill());
     };
-  }, [isTenthouseRoute]);
+  }, [isBackofficeRoute]);
 
-  if (isTenthouseRoute) {
+  if (isBackofficeRoute) {
     return <TenthouseAdmin />;
   }
 

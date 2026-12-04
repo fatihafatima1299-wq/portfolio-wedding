@@ -6,8 +6,9 @@ import {
   readFileAsImageEntry
 } from '../utils/siteContentStore';
 
-const ADMIN_PASSWORD = 'Shadi@123';
-const AUTH_STORAGE_KEY = 'tenthouse_auth_v1';
+const ADMIN_EMAIL = import.meta.env.VITE_ADMIN_EMAIL || 'admin@amayrazaviyar.com';
+const ADMIN_PASSWORD = import.meta.env.VITE_ADMIN_PASSWORD || 'Shadi@123';
+const AUTH_STORAGE_KEY = 'backoffice_auth_v1';
 
 const CHAPTER_KEYS = ['mayoon', 'mehendi', 'nikkah', 'rukhsati', 'valima'];
 
@@ -15,6 +16,7 @@ export function TenthouseAdmin() {
   const [authenticated, setAuthenticated] = useState(
     () => sessionStorage.getItem(AUTH_STORAGE_KEY) === 'true'
   );
+  const [emailInput, setEmailInput] = useState('');
   const [passwordInput, setPasswordInput] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [authError, setAuthError] = useState('');
@@ -32,13 +34,16 @@ export function TenthouseAdmin() {
 
   const handleLogin = (e) => {
     e.preventDefault();
-    if (passwordInput === ADMIN_PASSWORD) {
+    if (
+      emailInput.trim().toLowerCase() === ADMIN_EMAIL.trim().toLowerCase() &&
+      passwordInput === ADMIN_PASSWORD
+    ) {
       sessionStorage.setItem(AUTH_STORAGE_KEY, 'true');
       setAuthenticated(true);
       setAuthError('');
       setPasswordInput('');
     } else {
-      setAuthError('Incorrect password. Please try again.');
+      setAuthError('Incorrect email or password. Please try again.');
     }
   };
 
@@ -209,17 +214,26 @@ export function TenthouseAdmin() {
     return (
       <div style={styles.loginPage}>
         <div style={styles.loginCard}>
-          <div style={styles.loginEyebrow}>Tenthouse Studio</div>
+          <div style={styles.loginEyebrow}>Backoffice Studio</div>
           <h1 style={styles.loginTitle}>Amayra &amp; Zaviyar</h1>
-          <p style={styles.loginSubtitle}>Enter your password to manage text and photography.</p>
+          <p style={styles.loginSubtitle}>Enter your email and password to manage text and photography.</p>
           <form onSubmit={handleLogin} style={styles.loginForm}>
+            <input
+              type="email"
+              value={emailInput}
+              onChange={(e) => setEmailInput(e.target.value)}
+              placeholder="Email"
+              autoFocus
+              required
+              style={styles.input}
+            />
             <div style={styles.passwordWrap}>
               <input
                 type={showPassword ? 'text' : 'password'}
                 value={passwordInput}
                 onChange={(e) => setPasswordInput(e.target.value)}
                 placeholder="Password"
-                autoFocus
+                required
                 style={styles.input}
               />
               <button
@@ -232,7 +246,7 @@ export function TenthouseAdmin() {
             </div>
             {authError && <div style={styles.errorText}>{authError}</div>}
             <button type="submit" style={styles.primaryBtn}>
-              Unlock Tenthouse
+              Unlock Backoffice
             </button>
           </form>
         </div>
